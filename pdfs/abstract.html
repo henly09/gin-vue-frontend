@@ -1,0 +1,175 @@
+<html>
+  <div>
+    <vue-html2pdf
+      :show-layout="false"
+      :float-layout="true"
+      :enable-download="true"
+      :preview-modal="false"
+      :paginate-elements-by-height="9000"
+      filename="PPMP Consolidated"
+      :pdf-quality="2"
+      pdf-format="legal"
+      pdf-orientation="landscape"
+      pdf-content-width="auto"
+      :manual-pagination="false"
+  
+      @hasStartedGeneration="hasStartedGeneration()"
+      @hasGenerated="hasGenerated($event)"
+      ref="html2Pdf"
+    >
+      <section style="margin: 38px" slot="pdf-content">
+        <table width="100%" style="border:1px solid black">
+            <tr>
+              <td style="text-align: left;"><p style="font-family: Arial; font-size: 14;">Abstract No. _______________ A-C</p></td>
+              <td style="text-align: left;"><p style="font-family: Arial; font-size: 14;">Date of Abstract</p></td>
+              <td style="text-align: left;"><p style="font-family: Arial; font-size: 14;">Mode Of Procurement</p></td>
+            </tr>
+            <tr>
+              <td style="text-align: center;"><p style="font-family: Arial; font-size: 14;"><b>ABSTRACT OF BIDS</b></p></td>
+              <td style="text-align: left;"><p style="font-family: Arial; font-size: 14;">Date and Time opened: </p></td>
+              <td style="text-align: left;"><p style="font-family: Arial; font-size: 14;">Small Value Procurement</p></td>
+            </tr>
+        </table>
+        <table width="100%" style="border: 1px solid black; border-collapse: collapse;">
+          <thead>
+            <tr>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>Stock/Property no.</b></p></th>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>Unit</b></p></th>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>ITEMS & DESCRIPTION</b></p></th>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>Quantity</b></p></th>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>A</b></p></th>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>B</b></p></th>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>C</b></p></th>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>APPROVED BUDGET FOR THE CONTRACT (ABC) per unit/Approved PPMP</b></p></th>
+              <th style="border: 1px solid black; border-collapse: collapse;"><p style="font-family: Arial; font-size: 14"><b>REMARKS</b></p></th>
+            </tr>
+          </thead>
+          <tbody>
+
+          </tbody>
+        </table>
+        <table width="100%" style="border:1px solid black">
+          <tr>
+            <td style="text-align: left;">
+              <p style="font-family: Arial; font-size: 14; margin-bottom:-5; margin-left:100px"><b>Recomending Approval: </b></p>
+              <p style="font-family: Arial; font-size: 14; margin-bottom:-5;">This is to certify that the price (rounded rectangle) listed above is/are recommended for award to  who offered the lowest calculated and responsive bid (LCRB) and complied with the procurement requirements during the time of canvas in the locality.</p>
+            </td>
+          </tr>
+        </table>
+        <table width="100%" style="font-family: Arial, Helvetica, sans-serif; font-size: 14; margin-top: 20px;">
+          <tr style="text-align:center">
+            <td width="35%">Prepared By:</td>
+            <td width="30%">Noted By:</td>
+            <td width="35%">Recommending Approval:</td>
+          </tr>
+          <tr style="text-align:center">
+            <td width="35%" height="50px"></td>
+            <td width="30%" height="50px"></td>
+            <td width="35%" height="50px"></td>
+          </tr>
+          <tr style="text-align:center;">
+            <td width="35%"><b>GIRLIE P. BLANCADA, DMD</b></td>
+            <td width="30%"><b>JANIS V. OLAVIDES, MD</b></td>
+            <td width="35%"><b>RAQUEL D. MONTEJO, MCH, MD</b></td>
+          </tr>
+          <tr style="text-align:center">
+            <td width="35%">Dentist III</td>
+            <td width="30%">Medical Officer V</td>
+            <td width="35%">Medical Officer V</td>
+          </tr>
+          <tr style="text-align:center">
+            <td width="35%">Date: January 16, 2023</td>
+            <td width="30%">Date: </td>
+            <td width="35%">Date: </td>
+          </tr>
+        </table>
+      </section>
+    </vue-html2pdf>
+    <v-dialog
+      v-model="loadingPpmpConsoDialog"
+      width="200"
+      persistent
+    >
+      <v-card class="pa-3" style="border-radius: 6px; background-color: #00966996">
+        <v-layout row column class="center-item">
+          <!-- <div class="text-center w-100 mb-2"><b>LOADING</b></div> -->
+          <div style="align-self: center" class="lds-facebook "><div></div><div></div><div></div></div>
+          <div class="text-center w-100 mb-2" style="color:white"><b>Generating PDF</b></div>
+        </v-layout>
+      </v-card>
+    </v-dialog>
+  </div>
+</html>
+<script>
+  import { mapActions, mapGetters, mapMutations } from 'vuex'
+  import Global from '~/plugins/mixins/global'
+  
+  export default {
+    mixins: [Global],
+    props: {
+      item: [Object, Array]
+    },
+    data: () => ({
+      page: 1,
+      category: [],
+      categoryItems: [],
+      loadingPpmpConsoDialog: false,
+      categoryLength : 0
+    }),
+    computed: {
+      ...mapGetters('ppmpConsolidated',['generatePdf']),
+    },
+    watch: {
+      item: {
+        handler() {
+          this.generatePDF()
+        },
+        deep: true
+      },
+      categoryItems: {
+        handler() {
+          this.pdf()
+        },
+        deep: true
+      }
+    },
+    methods: {
+      ...mapMutations('ppmpConsolidated',['SET_GENERATE_PDF']),
+      ...mapActions('ppmpConsolidated', ['GET_ITEMS_PER_CATEGORY']),
+      generatePDF(){
+        this.loadingPpmpConsoDialog = true
+        this.getCategory()
+
+      },
+      async getCategory(){
+        let payload = {
+          page: 1,
+          search: [
+              {key:'consolidation_id',filter:'equals',s:this.item.id}
+          ],
+          list_orders: [
+              {order_by:null,sort_order:null}
+          ],
+          excluded_id: [],
+          show: null,
+          searchable: []
+        }
+        await this.GET_ITEMS_PER_CATEGORY(payload).then(data => {
+          this.categoryItems = data.data.body
+          console.log(data.data.body)
+        })
+      },
+      async pdf(){
+        await this.$refs.html2Pdf.generatePdf()
+        this.loadingPpmpConsoDialog = false
+        this.SET_GENERATE_PDF([])
+      }
+    },
+
+    mounted () {
+      this.generatePDF()
+      // this.pdf()
+    }
+  }
+</script>
+  
